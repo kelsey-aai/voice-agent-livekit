@@ -6,7 +6,7 @@ A multi-user, browser-ready voice agent in about 100 lines of Python. **LiveKit*
 
 - **Speech-to-text:** [AssemblyAI-STT-3.7-Realtime-Agent](https://www.assemblyai.com/blog/introducing-assemblyai-stt-3-7) (`assemblyai-stt-3-7-realtime-agent`), with end-of-turn detection built in
 - **LLM:** the [LLM Gateway](https://www.assemblyai.com/products/llm-gateway), through LiveKit's OpenAI plugin (it speaks the OpenAI Chat Completions API)
-- **Text-to-speech:** the [AssemblyAI Text-to-Speech API](https://www.assemblyai.com/products/text-to-speech) (`assemblyai-tts-1`)
+- **Text-to-speech:** the [AssemblyAI Text-to-Speech API](https://www.assemblyai.com/products/text-to-speech), AssemblyAI-TTS-1.1 (`assemblyai-tts-1-1`)
 
 One AssemblyAI API key covers all three. Barge-in, tool calling, and turn detection work out of the box.
 
@@ -18,7 +18,7 @@ One AssemblyAI API key covers all three. Barge-in, tool calling, and turn detect
 | Speech-to-text | AssemblyAI-STT-3.7-Realtime-Agent | `assemblyai.STT(model="assemblyai-stt-3-7-realtime-agent")` |
 | Turn detection | AssemblyAI-STT-3.7-Realtime-Agent (punctuation-based end of turn) | `TurnHandlingOptions(turn_detection="stt")` |
 | Language model | LLM Gateway (OpenAI-compatible) | `openai.LLM(base_url="https://llm-gateway.assemblyai.com/v1")` |
-| Text-to-speech | `assemblyai-tts-1` | `assemblyai.TTS(voice=...)` |
+| Text-to-speech | `assemblyai-tts-1-1` | `assemblyai.TTS(model="assemblyai-tts-1-1", voice=...)` |
 | Barge-in | LiveKit stops playback; the TTS plugin cancels the request in flight | On by default; Silero VAD in `AgentSession` |
 | Tool calling | The LLM request (OpenAI-style tools) | `@function_tool` methods on your `Agent` |
 | API keys to manage | 2 | AssemblyAI + LiveKit |
@@ -43,7 +43,7 @@ agent.py — LiveKit Agents AgentSession, joined to the room
         │                     LLM Gateway: the reply, plus tool calls
         │
         └── assemblyai.TTS  → wss://tts.us.assemblyai.com
-                              assemblyai-tts-1: one session, one request per sentence
+                              assemblyai-tts-1-1: one session, one request per sentence
         │
         │  agent audio published as a track in the same room
         ▼
@@ -152,13 +152,13 @@ LiveKit's stock `openai.LLM` works once you point `base_url` at the Gateway and 
 
 ```python
 tts = assemblyai.TTS(
-    model="assemblyai-tts-1",
+    model="assemblyai-tts-1-1",
     voice="49c443a4-8a1d-5f7e-b70b-98bdbd9823c3",  # Audrey
 )
 tts.prewarm()
 ```
 
-`assemblyai.TTS` keeps one WebSocket session open for the whole call and sends each sentence of the LLM's reply as its own request, so the agent starts speaking as soon as the first sentence is ready. Set `voice` explicitly: the plugin's default voice differs from the API's own default. `tts.prewarm()` opens the session while the agent is still joining the room.
+`assemblyai.TTS` keeps one WebSocket session open for the whole call and sends each sentence of the LLM's reply as its own request, so the agent starts speaking as soon as the first sentence is ready. Set `voice` explicitly: the plugin's default voice differs from the API's own default. Set `model` too: the plugin sends `assemblyai-tts-1` unless you do. `tts.prewarm()` opens the session while the agent is still joining the room.
 
 ### 4. Turn handling and barge-in
 
@@ -195,6 +195,7 @@ Tools live in the LLM request. Any `@function_tool` method on your `Agent` is se
 ```python
 # Any voice ID from the dashboard voice library, or a voice you cloned
 tts = assemblyai.TTS(
+    model="assemblyai-tts-1-1",
     voice="49c443a4-8a1d-5f7e-b70b-98bdbd9823c3",  # Audrey
     language="es",  # a code or an English name such as "spanish"
 )
@@ -203,7 +204,7 @@ tts = assemblyai.TTS(
 tts.update_options(language="french")
 ```
 
-Copy a voice ID from the [voice library](https://www.assemblyai.com/dashboard/text-to-speech/voices) in the dashboard, or [clone one](https://www.assemblyai.com/docs/tts/cloned-voices) from a short recording of a speaker who consents to it. `assemblyai-tts-1` speaks every voice in all six of its languages: English, Spanish, French, German, Italian, and Portuguese. The API doesn't detect language, so set `language` whenever the LLM writes in a language other than the voice's own. See [Voices](https://www.assemblyai.com/docs/tts/voices).
+Copy a voice ID from the [voice library](https://www.assemblyai.com/dashboard/text-to-speech/voices) in the dashboard, or [clone one](https://www.assemblyai.com/docs/tts/cloned-voices) from a short recording of a speaker who consents to it. `assemblyai-tts-1-1` speaks 25 languages: English, Spanish, French, German, Italian, Portuguese, Japanese, Mandarin Chinese, Cantonese, Korean, Hindi, Arabic, Vietnamese, Swedish, Dutch, Russian, Danish, Norwegian, Romanian, Finnish, Urdu, Catalan, Hebrew, Turkish and Afrikaans. The API doesn't detect language, so set `language` whenever the LLM writes in a language other than the voice's own. See [Voices](https://www.assemblyai.com/docs/tts/voices).
 
 ### Adjust the instructions and greeting
 

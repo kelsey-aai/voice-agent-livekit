@@ -65,7 +65,7 @@ server.setup_fnc = prewarm
 @server.rtc_session()
 async def entrypoint(ctx: JobContext) -> None:
     tts = assemblyai.TTS(
-        model="assemblyai-tts-1",
+        model="assemblyai-tts-1-1",
         voice="49c443a4-8a1d-5f7e-b70b-98bdbd9823c3",  # Audrey
     )
     # Open the TTS session now, so the first reply doesn't wait on the handshake
